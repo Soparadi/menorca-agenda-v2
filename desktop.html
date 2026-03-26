@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ma | Menorca Activitats — Desktop</title>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Barlow:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+ --navy: #1a2340;
+ --navy-mid: #2d3a5c;
+ --navy-light: #4a5578;
+ --input-bg: #efefed;
+ --gray: #9a9a9a;
+ --gray-light: #d0cfc9;
+ --white: #ffffff;
+ --black: #111111;
+ --btn-bg: #dce6ef;
+ --sidebar: 280px;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Barlow',sans-serif; background:#f0eeea; color:#1a2340; min-height:100vh; }
+.page { display:none; min-height:100vh; flex-direction:column; }
+.page.active { display:flex; }
+
+/* HEADER */
+header {
+ position:fixed; top:0; left:0; right:0; z-index:200;
+ height:72px; background:#fff;
+ display:flex; align-items:center; padding:0 48px;
+ border-bottom:1px solid #d0cfc9;
+}
+.header-left { display:flex; align-items:center; width:var(--sidebar); flex-shrink:0; padding-left:0; }
+.header-center { flex:1; display:flex; justify-content:center; }
+.header-right { display:flex; align-items:center; justify-content:flex-end; gap:24px; width:var(--sidebar); flex-shrink:0; }
+.burger { display:flex; flex-direction:column; gap:5px; cursor:pointer; padding:4px; }
+.burger span { display:block; width:22px; height:1.5px; background:#1a2340; }
+.header-nav { display:flex; gap:28px; align-items:center; }
+.header-nav a {
+ font-family:'Barlow',sans-serif; font-size:11px; letter-spacing:3px;
+ text-transform:uppercase; text-decoration:none; color:#9a9a9a;
+ cursor:pointer; transition:color .2s; font-weight:400;
+}
+.header-nav a:hover, .header-nav a.active-nav { color:#1a2340; font-weight:500; }
+
+/* MENU OVERLAY */
+#menu-overlay {
+ position:fixed; inset:0; background:#fff;
+ z-index:300; display:none; flex-direction:column;
+ align-items:center; justify-content:center;
+}
+#menu-overlay.open { display:flex; }
+.menu-close {
+ position:absolute; top:32px; right:48px;
+ font-size:24px; color:#4a5578; cursor:pointer; font-weight:300; padding:8px;
+}
+nav { display:flex; flex-direction:column; align-items:center; gap:10px; }
+nav a {
+ font-family:'Barlow',sans-serif; font-weight:400; font-size:16px;
+ letter-spacing:5px; text-transform:uppercase; text-decoration:none;
+ padding:12px 0; cursor:pointer; transition:color .2s;
+}
+nav a.active-nav { color:#1a2340; font-weight:500; }
+nav a:not(.active-nav) { color:#d0cfc9; }
+nav a:hover { color:#1a2340; }
+
+/* LAYOUT */
+.desk-layout { display:flex; min-height:100vh; padding-top:72px; }
+.desk-sidebar {
+ width:var(--sidebar); flex-shrink:0;
+ background:#fff; border-right:1px solid #d0cfc9;
+ position:sticky; top:72px; height:calc(100vh - 72px);
+ overflow-y:auto; padding:28px 20px; display:flex; flex-direction:column;
+}
+.desk-content { flex:1; padding:40px 56px; background:#f8f7f4; min-height:calc(100vh - 72px); }
+
+/* CALENDAR */
+.cal-wrapper { padding:0; }
+.month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.nav-btn {
+ width:28px; height:28px; border:1.5px solid #d0cfc9; border-radius:50%;
+ background:none; cursor:pointer; display:flex; align-items:center; justify-content:center;
+ color:#9a9a9a; font-size:13px; transition:all .2s;
+}
+.nav-btn:hover { border-color:#1a2340; color:#1a2340; }
+.month-title { text-align:center; }
+.month-title h2 { font-family:'Barlow',sans-serif; font-weight:500; font-size:12px; letter-spacing:5px; color:#1a2340; text-transform:uppercase; margin-bottom:2px; }
+.month-title span { font-family:'Barlow',sans-serif; font-weight:300; font-size:11px; color:#9a9a9a; letter-spacing:3px; display:block; }
+.weekdays { display:grid; grid-template-columns:repeat(7,1fr); text-align:center; }
+.weekdays div { font-family:'Barlow',sans-serif; font-size:10px; font-weight:400; color:#9a9a9a; padding:8px 0 6px; }
+.days-grid { display:grid; grid-template-columns:repeat(7,1fr); }
+.day-cell {
+ position:relative; aspect-ratio:1;
+ display:flex; align-items:center; justify-content:center;
+ cursor:pointer; border-radius:50%;
+ font-family:'Barlow',sans-serif; font-size:12px; font-weight:300;
+ color:#1a2340; transition:background .12s;
+}
+.day-cell:hover:not(.other-month):not(.selected) { background:rgba(26,35,64,.07); }
+.day-cell.other-month { color:#d0cfc9; cursor:default; pointer-events:none; }
+.day-cell.selected { background:#1a2340; color:#fff; }
+.day-cell.today:not(.selected) { color:#c8a96e; font-weight:500; }
+.day-cell.has-act::after {
+ content:''; position:absolute; bottom:2px; left:50%; transform:translateX(-50%);
+ width:3px; height:3px; border-radius:50%; background:#c8a96e;
+}
+.day-cell.selected.has-act::after { background:rgba(255,255,255,.75); }
+.divider { height:1px; background:#d0cfc9; margin:18px 0 0; }
+.big-date {
+ font-family:'Barlow',sans-serif; font-weight:600; font-size:34px;
+ color:#1a2340; line-height:1; padding:16px 0 0; animation:fadeSlide .25s ease;
+}
+.act-label { font-family:'Barlow',sans-serif; font-size:9px; letter-spacing:3px; text-transform:uppercase; color:#9a9a9a; margin:14px 0 10px; }
+.act-card { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid #d0cfc9; cursor:pointer; transition:opacity .15s; }
+.act-card:hover { opacity:.7; }
+.act-card:last-child { border-bottom:none; }
+.act-time { font-size:10px; font-weight:400; color:#c8a96e; letter-spacing:1px; min-width:34px; text-align:right; }
+.act-dot { width:5px; height:5px; border-radius:50%; background:#1a2340; flex-shrink:0; }
+.act-info { flex:1; }
+.act-name { font-size:11px; font-weight:400; color:#1a2340; margin-bottom:1px; }
+.act-detail { font-size:10px; color:#9a9a9a; font-weight:300; }
+.act-price { font-size:11px; font-weight:500; color:#1a2340; }
+.empty-state { text-align:center; padding:20px 0; color:#9a9a9a; font-size:11px; font-weight:300; letter-spacing:1px; }
+
+/* EVENT GRID */
+.desk-filters { display:flex; gap:8px; margin-bottom:24px; flex-wrap:wrap; }
+.filter-chip {
+ padding:6px 16px; border-radius:20px; border:1px solid #d0cfc9;
+ font-size:10px; letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+ font-family:'Barlow',sans-serif; font-weight:400; color:#1a2340; background:none; transition:all .2s;
+}
+.filter-chip.active { background:#1a2340; color:#fff; border-color:#1a2340; }
+.filter-chip:hover:not(.active) { border-color:#1a2340; }
+.section-title { font-family:'Barlow',sans-serif; font-weight:500; font-size:10px; letter-spacing:4px; text-transform:uppercase; color:#9a9a9a; margin-bottom:24px; }
+.events-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:20px; }
+.event-card {
+ background:#fff; border-radius:14px; overflow:hidden;
+ cursor:pointer; transition:transform .2s, box-shadow .2s;
+ box-shadow:0 2px 10px rgba(26,35,64,.06);
+}
+.event-card:hover { transform:translateY(-3px); box-shadow:0 8px 24px rgba(26,35,64,.12); }
+.event-thumb { width:100%; height:160px; background:linear-gradient(135deg, #e8e7e3 0%, #d0cfc9 100%); display:flex; align-items:center; justify-content:center; }
+.event-body { padding:18px; }
+.event-date { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:#c8a96e; margin-bottom:6px; }
+.event-title { font-size:15px; font-weight:500; color:#1a2340; margin-bottom:5px; line-height:1.3; }
+.event-loc { font-size:11px; color:#9a9a9a; font-weight:300; margin-bottom:12px; }
+.event-footer { display:flex; align-items:center; justify-content:space-between; }
+.event-cat { padding:3px 9px; border-radius:8px; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; background:#efefed; color:#4a5578; }
+.event-price { font-size:14px; font-weight:600; color:#1a2340; }
+
+/* DETAIL */
+.detail-hero { width:100%; height:320px; background:linear-gradient(135deg, #e8e7e3 0%, #d0cfc9 100%); border-radius:16px; margin-bottom:28px; }
+.detail-grid { display:grid; grid-template-columns:1fr 320px; gap:48px; }
+.detail-back { display:flex; align-items:center; gap:8px; color:#4a5578; font-size:10px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; margin-bottom:20px; padding:0; background:none; border:none; }
+.detail-title { font-family:'Barlow',sans-serif; font-size:36px; font-weight:600; color:#1a2340; margin-bottom:12px; line-height:1.1; }
+.detail-date-row { display:flex; gap:10px; margin:16px 0; flex-wrap:wrap; }
+.detail-chip { display:flex; align-items:center; gap:5px; padding:7px 14px; background:#fff; border-radius:8px; font-size:11px; color:#2d3a5c; }
+.detail-desc { font-size:15px; line-height:1.8; color:#4a5578; font-weight:300; margin:20px 0; }
+.detail-price-box { background:#fff; border-radius:14px; padding:24px; position:sticky; top:calc(72px + 20px); }
+.detail-price-label { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:#9a9a9a; margin-bottom:6px; }
+.detail-price-val { font-family:'Barlow',sans-serif; font-size:36px; font-weight:600; color:#1a2340; margin-bottom:20px; }
+.reserve-btn { width:100%; background:#1a2340; color:#fff; border:none; border-radius:10px; padding:16px; font-family:'Barlow',sans-serif; font-size:11px; letter-spacing:3px; text-transform:uppercase; font-weight:500; cursor:pointer; transition:background .2s; }
+.reserve-btn:hover { background:#2d3a5c; }
+
+/* FORMS */
+.form-wrap { max-width:560px; }
+.page-title { font-family:'Barlow',sans-serif; font-weight:500; font-size:26px; letter-spacing:2px; text-transform:uppercase; color:#1a2340; line-height:1.2; margin:0 0 36px; }
+.form-group { margin-bottom:14px; }
+.form-label { display:block; font-family:'Barlow',sans-serif; font-weight:400; font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:#1a2340; margin-bottom:7px; }
+input[type=text], input[type=email], input[type=tel], textarea, select { width:100%; background:#efefed; border:none; border-radius:10px; padding:14px 18px; font-family:'Barlow',sans-serif; font-size:14px; font-weight:300; color:#1a2340; outline:none; -webkit-appearance:none; appearance:none; transition:background .2s; }
+input::placeholder, textarea::placeholder { color:#9a9a9a; }
+input:focus, textarea:focus { background:#e6e5e0; }
+textarea { resize:none; min-height:120px; line-height:1.6; }
+.time-row { display:flex; gap:10px; align-items:center; }
+.time-input { position:relative; flex:1; }
+.time-input select { padding-right:30px; cursor:pointer; text-align:center; }
+.time-arrow { position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none; color:#4a5578; font-size:10px; }
+.time-sep { font-size:16px; font-weight:300; color:#1a2340; padding:0 2px; }
+.upload-zone { border:1.5px dashed #d0cfc9; border-radius:10px; padding:28px 20px; text-align:center; margin-bottom:16px; cursor:pointer; transition:border-color .2s; }
+.upload-zone:hover { border-color:#2d3a5c; }
+.upload-icon { font-size:18px; margin-bottom:6px; color:#4a5578; }
+.upload-text { font-size:13px; color:#4a5578; font-weight:300; line-height:1.6; }
+.upload-link { color:#5b8fc0; font-size:11px; cursor:pointer; }
+#file-input { display:none; }
+.btn { background:#dce6ef; border:none; border-radius:10px; padding:14px 32px; font-family:'Barlow',sans-serif; font-weight:500; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:#1a2340; cursor:pointer; transition:background .2s; display:inline-block; }
+.btn:hover { background:#cdd8e4; }
+.success-msg { background:#e8f4ed; border-radius:10px; padding:14px 18px; color:#2d6a4f; font-size:13px; margin-top:14px; display:none; }
+.success-msg.show { display:block; animation:fadeSlide .3s ease; }
+
+/* FOOTER */
+footer { background:#111; padding:32px 56px; display:flex; align-items:center; justify-content:space-between; }
+.footer-social { display:flex; align-items:center; gap:18px; }
+.footer-social a { color:#fff; text-decoration:none; opacity:.8; transition:opacity .2s; }
+.footer-social a:hover { opacity:1; }
+.footer-line { width:40px; height:1px; background:rgba(255,255,255,.3); }
+.footer-copy { font-size:11px; color:rgba(255,255,255,.4); letter-spacing:.5px; }
+.icon-ig, .icon-fb { width:20px; height:20px; fill:none; stroke:white; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+/* LANG */
+.lang-switcher { position:relative; flex-shrink:0; z-index:500; }
+.lang-current { width:28px; height:28px; border-radius:50%; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 6px rgba(0,0,0,0.15); cursor:pointer; }
+.lang-dropdown { position:absolute; top:36px; right:0; display:flex; flex-direction:column; gap:10px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:500; padding-top:6px; }
+.lang-dropdown.open { opacity:1; pointer-events:all; }
+.lang-option { width:28px; height:28px; border-radius:50%; overflow:hidden; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.22); transition:transform .15s; display:flex; align-items:center; justify-content:center; background:#fff; }
+.lang-option:hover { transform:scale(1.12); }
+.lang-option.active-lang { box-shadow:0 0 0 2.5px #1a2340; }
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes fadeSlide { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+
+<div id="menu-overlay">
+ <span class="menu-close" onclick="closeMenu()">✕</span>
+ <svg style="height:72px;width:auto;margin-bottom:52px" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+ <path fill="#1a2340" d="M31.28,60.25h0.6c1.18,2.84,1.77,6.48,1.77,10.94c2.72-3.65,5.66-6.39,8.8-8.19c3.14-1.82,6.52-2.74,10.13-2.74c4.1,0,7.42,0.98,9.98,2.93c2.56,1.95,4.34,4.87,5.36,8.78c3.08-3.89,6.24-6.82,9.49-8.78c3.25-1.95,6.56-2.93,9.9-2.93c3.85,0,7.1,0.94,9.79,2.8c2.67,1.86,4.3,3.98,4.87,6.35c0.56,2.39,0.85,6.22,0.85,11.5v15.64c0,6.05,0.11,9.75,0.34,11.07c0.23,1.32,0.86,2.29,1.94,2.93c1.07,0.64,3.08,0.96,5.99,0.96v2.93H86.21v-2.93c2.63,0,4.49-0.32,5.56-0.92c1.07-0.6,1.73-1.54,1.97-2.8c0.24-1.24,0.36-5,0.36-11.22V79.21c0-3.51-0.19-6.16-0.58-7.95c-0.39-1.79-1.39-3.31-3.01-4.59c-1.62-1.26-3.72-1.92-6.31-1.92c-2.65,0-5.28,0.94-7.93,2.8s-5.34,4.68-8.01,8.46v20.52c0,5.56,0.08,9.04,0.23,10.45c0.13,1.43,0.71,2.52,1.71,3.31c1,0.79,2.76,1.17,5.34,1.17v2.93H51.43v-2.93c2.72,0,4.6-0.3,5.68-0.88s1.75-1.5,2.01-2.74c0.26-1.22,0.39-5,0.39-11.31V82.09c0-4.59-0.17-7.89-0.51-9.96c-0.34-2.05-1.39-3.81-3.14-5.28s-3.91-2.2-6.5-2.2c-2.52,0-5.07,0.85-7.69,2.54c-2.61,1.69-5.28,4.25-8.01,7.63v21.67c0,5.73,0.08,9.28,0.24,10.67c0.17,1.39,0.77,2.46,1.82,3.18s2.93,1.07,5.66,1.07v2.93H17.02v-2.86c2.67,0,4.55-0.32,5.62-0.92c1.07-0.6,1.73-1.54,1.97-2.76c0.24-1.22,0.36-4.98,0.36-11.26V80.98c0-5.92-0.09-9.57-0.28-10.9c-0.19-1.33-0.81-2.35-1.88-3.03S19.8,66.04,17,66.04v-2.93C22.75,62.51,27.52,61.57,31.28,60.25z"/>
+ <path fill="#1a2340" d="M161.27,92.48c0,2.56,0.02,4.87,0.06,6.9c0.04,2.03,0.09,3.93,0.17,5.66c0.08,1.73,0.17,3.36,0.28,4.87c0.09,1.5,0.28,3.01,0.49,4.51h-6.05c-0.43-2.56-0.66-5.39-0.66-8.48h-0.23c-1.88,3.4-4.19,5.88-6.97,7.46c-2.78,1.6-6.3,2.39-10.56,2.39c-2.16,0-4.28-0.28-6.37-0.85c-2.09-0.56-3.97-1.47-5.62-2.71c-1.65-1.24-3.01-2.84-4.06-4.81c-1.05-1.95-1.56-4.34-1.56-7.12c0-3.98,0.98-7.16,2.91-9.49c1.94-2.33,4.34-4.08,7.2-5.26c2.84-1.17,5.88-1.92,9.1-2.26s6.03-0.51,8.49-0.51h7.57v-3.16c0-4.51-1.33-7.76-4-9.73c-2.67-1.95-6.03-2.93-10.05-2.93c-5.77,0-10.86,1.95-15.26,5.88l-3.78-4.64c2.39-2.41,5.34-4.25,8.87-5.49c3.53-1.24,6.93-1.86,10.17-1.86c6.05,0,10.88,1.48,14.49,4.47c3.61,2.97,5.41,7.78,5.41,14.41L161.27,92.48L161.27,92.48z M148.29,88.18c-2.74,0-5.39,0.19-7.95,0.56c-2.56,0.38-4.87,1.01-6.93,1.92c-2.07,0.9-3.7,2.12-4.92,3.63c-1.22,1.5-1.84,3.4-1.84,5.66c0,1.6,0.34,3.01,1.03,4.25c0.7,1.24,1.56,2.26,2.65,3.04c1.09,0.79,2.29,1.39,3.63,1.8s2.69,0.62,4.06,0.62c3.46,0,6.31-0.53,8.53-1.6c2.24-1.05,4.02-2.42,5.36-4.12s2.26-3.63,2.76-5.77c0.51-2.14,0.75-4.32,0.75-6.5v-3.5H148.29L148.29,88.18z"/>
+ <line x1="116.36" y1="52" x2="116.36" y2="127.66" stroke="#1a2340" stroke-width="0.3" fill="none"/>
+</svg>
+ <nav>
+ <a onclick="goTo('calendari');closeMenu()" id="nav-agenda">AGENDA</a>
+ <a onclick="goTo('newsletter');closeMenu()" id="nav-newsletter">NEWSLETTER</a>
+ <a onclick="goTo('esdeveniment');closeMenu()" id="nav-esdeveniment">EL VOSTRE ESDEVENIMENT</a>
+ <a onclick="goTo('contacte');closeMenu()" id="nav-contacte">CONTACTE</a>
+ </nav>
+</div>
+<header>
+ <div class="header-left">
+ <div class="burger" onclick="openMenu()"><span></span><span></span><span></span></div>
+ </div>
+ <div class="header-center"><svg onclick="goTo('calendari')" style="height:56px;width:auto;cursor:pointer" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+ <path fill="#1a2340" d="M31.28,60.25h0.6c1.18,2.84,1.77,6.48,1.77,10.94c2.72-3.65,5.66-6.39,8.8-8.19c3.14-1.82,6.52-2.74,10.13-2.74c4.1,0,7.42,0.98,9.98,2.93c2.56,1.95,4.34,4.87,5.36,8.78c3.08-3.89,6.24-6.82,9.49-8.78c3.25-1.95,6.56-2.93,9.9-2.93c3.85,0,7.1,0.94,9.79,2.8c2.67,1.86,4.3,3.98,4.87,6.35c0.56,2.39,0.85,6.22,0.85,11.5v15.64c0,6.05,0.11,9.75,0.34,11.07c0.23,1.32,0.86,2.29,1.94,2.93c1.07,0.64,3.08,0.96,5.99,0.96v2.93H86.21v-2.93c2.63,0,4.49-0.32,5.56-0.92c1.07-0.6,1.73-1.54,1.97-2.8c0.24-1.24,0.36-5,0.36-11.22V79.21c0-3.51-0.19-6.16-0.58-7.95c-0.39-1.79-1.39-3.31-3.01-4.59c-1.62-1.26-3.72-1.92-6.31-1.92c-2.65,0-5.28,0.94-7.93,2.8s-5.34,4.68-8.01,8.46v20.52c0,5.56,0.08,9.04,0.23,10.45c0.13,1.43,0.71,2.52,1.71,3.31c1,0.79,2.76,1.17,5.34,1.17v2.93H51.43v-2.93c2.72,0,4.6-0.3,5.68-0.88s1.75-1.5,2.01-2.74c0.26-1.22,0.39-5,0.39-11.31V82.09c0-4.59-0.17-7.89-0.51-9.96c-0.34-2.05-1.39-3.81-3.14-5.28s-3.91-2.2-6.5-2.2c-2.52,0-5.07,0.85-7.69,2.54c-2.61,1.69-5.28,4.25-8.01,7.63v21.67c0,5.73,0.08,9.28,0.24,10.67c0.17,1.39,0.77,2.46,1.82,3.18s2.93,1.07,5.66,1.07v2.93H17.02v-2.86c2.67,0,4.55-0.32,5.62-0.92c1.07-0.6,1.73-1.54,1.97-2.76c0.24-1.22,0.36-4.98,0.36-11.26V80.98c0-5.92-0.09-9.57-0.28-10.9c-0.19-1.33-0.81-2.35-1.88-3.03S19.8,66.04,17,66.04v-2.93C22.75,62.51,27.52,61.57,31.28,60.25z"/>
+ <path fill="#1a2340" d="M161.27,92.48c0,2.56,0.02,4.87,0.06,6.9c0.04,2.03,0.09,3.93,0.17,5.66c0.08,1.73,0.17,3.36,0.28,4.87c0.09,1.5,0.28,3.01,0.49,4.51h-6.05c-0.43-2.56-0.66-5.39-0.66-8.48h-0.23c-1.88,3.4-4.19,5.88-6.97,7.46c-2.78,1.6-6.3,2.39-10.56,2.39c-2.16,0-4.28-0.28-6.37-0.85c-2.09-0.56-3.97-1.47-5.62-2.71c-1.65-1.24-3.01-2.84-4.06-4.81c-1.05-1.95-1.56-4.34-1.56-7.12c0-3.98,0.98-7.16,2.91-9.49c1.94-2.33,4.34-4.08,7.2-5.26c2.84-1.17,5.88-1.92,9.1-2.26s6.03-0.51,8.49-0.51h7.57v-3.16c0-4.51-1.33-7.76-4-9.73c-2.67-1.95-6.03-2.93-10.05-2.93c-5.77,0-10.86,1.95-15.26,5.88l-3.78-4.64c2.39-2.41,5.34-4.25,8.87-5.49c3.53-1.24,6.93-1.86,10.17-1.86c6.05,0,10.88,1.48,14.49,4.47c3.61,2.97,5.41,7.78,5.41,14.41L161.27,92.48L161.27,92.48z M148.29,88.18c-2.74,0-5.39,0.19-7.95,0.56c-2.56,0.38-4.87,1.01-6.93,1.92c-2.07,0.9-3.7,2.12-4.92,3.63c-1.22,1.5-1.84,3.4-1.84,5.66c0,1.6,0.34,3.01,1.03,4.25c0.7,1.24,1.56,2.26,2.65,3.04c1.09,0.79,2.29,1.39,3.63,1.8s2.69,0.62,4.06,0.62c3.46,0,6.31-0.53,8.53-1.6c2.24-1.05,4.02-2.42,5.36-4.12s2.26-3.63,2.76-5.77c0.51-2.14,0.75-4.32,0.75-6.5v-3.5H148.29L148.29,88.18z"/>
+ <line x1="116.36" y1="52" x2="116.36" y2="127.66" stroke="#1a2340" stroke-width="0.3" fill="none"/>
+</svg></div>
+ <div class="header-right">
+ <div class="header-nav">
+ <a onclick="goTo('calendari')" id="hnav-agenda">AGENDA</a>
+ <a onclick="goTo('newsletter')" id="hnav-newsletter">NEWSLETTER</a>
+ <a onclick="goTo('esdeveniment')" id="hnav-esdev">ÉVÉNEMENT</a>
+ <a onclick="goTo('contacte')" id="hnav-contacte">CONTACT</a>
+ </div>
+ <div class="lang-switcher">
+ <div class="lang-current" onclick="toggleLangMenu(event)"></div>
+ <div class="lang-dropdown" id="lang-dropdown">
+ <div class="lang-option" data-lang="ca" onclick="setLang('ca',event)"></div>
+ <div class="lang-option" data-lang="es" onclick="setLang('es',event)"></div>
+ <div class="lang-option" data-lang="en" onclick="setLang('en',event)"></div>
+ <div class="lang-option" data-lang="fr" onclick="setLang('fr',event)"></div>
+ </div>
+ </div>
+ </div>
+</header>
+<!-- PAGE: CALENDARI -->
+<div class="page active" id="page-calendari">
+ <div class="desk-layout">
+ <aside class="desk-sidebar">
+ <div class="cal-wrapper">
+ <div class="month-nav">
+ <button class="nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+ <div class="month-title"><h2 id="monthName"></h2><span id="yearName"></span></div>
+ <button class="nav-btn" onclick="changeMonth(1)">&#8250;</button>
+ </div>
+ <div class="weekdays"><div>Dil</div><div>Dim</div><div>Dix</div><div>Dij</div><div>Div</div><div>Dis</div><div>Diu</div></div>
+ <div class="days-grid" id="daysGrid"></div>
+ </div>
+ <div class="divider"></div>
+ <div class="big-date" id="bigDate"></div>
+ <div class="act-label" id="act-label-el">Activitats del dia</div>
+ <div id="activitiesList"></div>
+ </aside>
+ <div class="desk-content">
+ <div class="desk-filters" id="filters-row"></div>
+ <div class="section-title" id="events-section-title">TOTS ELS ESDEVENIMENTS</div>
+ <div class="events-grid" id="events-list"></div>
+ </div>
+ </div>
+ <footer>
+ <div><svg style="height:38px;width:auto" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+ <path fill="white" d="M31.28,60.25h0.6c1.18,2.84,1.77,6.48,1.77,10.94c2.72-3.65,5.66-6.39,8.8-8.19c3.14-1.82,6.52-2.74,10.13-2.74c4.1,0,7.42,0.98,9.98,2.93c2.56,1.95,4.34,4.87,5.36,8.78c3.08-3.89,6.24-6.82,9.49-8.78c3.25-1.95,6.56-2.93,9.9-2.93c3.85,0,7.1,0.94,9.79,2.8c2.67,1.86,4.3,3.98,4.87,6.35c0.56,2.39,0.85,6.22,0.85,11.5v15.64c0,6.05,0.11,9.75,0.34,11.07c0.23,1.32,0.86,2.29,1.94,2.93c1.07,0.64,3.08,0.96,5.99,0.96v2.93H86.21v-2.93c2.63,0,4.49-0.32,5.56-0.92c1.07-0.6,1.73-1.54,1.97-2.8c0.24-1.24,0.36-5,0.36-11.22V79.21c0-3.51-0.19-6.16-0.58-7.95c-0.39-1.79-1.39-3.31-3.01-4.59c-1.62-1.26-3.72-1.92-6.31-1.92c-2.65,0-5.28,0.94-7.93,2.8s-5.34,4.68-8.01,8.46v20.52c0,5.56,0.08,9.04,0.23,10.45c0.13,1.43,0.71,2.52,1.71,3.31c1,0.79,2.76,1.17,5.34,1.17v2.93H51.43v-2.93c2.72,0,4.6-0.3,5.68-0.88s1.75-1.5,2.01-2.74c0.26-1.22,0.39-5,0.39-11.31V82.09c0-4.59-0.17-7.89-0.51-9.96c-0.34-2.05-1.39-3.81-3.14-5.28s-3.91-2.2-6.5-2.2c-2.52,0-5.07,0.85-7.69,2.54c-2.61,1.69-5.28,4.25-8.01,7.63v21.67c0,5.73,0.08,9.28,0.24,10.67c0.17,1.39,0.77,2.46,1.82,3.18s2.93,1.07,5.66,1.07v2.93H17.02v-2.86c2.67,0,4.55-0.32,5.62-0.92c1.07-0.6,1.73-1.54,1.97-2.76c0.24-1.22,0.36-4.98,0.36-11.26V80.98c0-5.92-0.09-9.57-0.28-10.9c-0.19-1.33-0.81-2.35-1.88-3.03S19.8,66.04,17,66.04v-2.93C22.75,62.51,27.52,61.57,31.28,60.25z"/>
+ <path fill="white" d="M161.27,92.48c0,2.56,0.02,4.87,0.06,6.9c0.04,2.03,0.09,3.93,0.17,5.66c0.08,1.73,0.17,3.36,0.28,4.87c0.09,1.5,0.28,3.01,0.49,4.51h-6.05c-0.43-2.56-0.66-5.39-0.66-8.48h-0.23c-1.88,3.4-4.19,5.88-6.97,7.46c-2.78,1.6-6.3,2.39-10.56,2.39c-2.16,0-4.28-0.28-6.37-0.85c-2.09-0.56-3.97-1.47-5.62-2.71c-1.65-1.24-3.01-2.84-4.06-4.81c-1.05-1.95-1.56-4.34-1.56-7.12c0-3.98,0.98-7.16,2.91-9.49c1.94-2.33,4.34-4.08,7.2-5.26c2.84-1.17,5.88-1.92,9.1-2.26s6.03-0.51,8.49-0.51h7.57v-3.16c0-4.51-1.33-7.76-4-9.73c-2.67-1.95-6.03-2.93-10.05-2.93c-5.77,0-10.86,1.95-15.26,5.88l-3.78-4.64c2.39-2.41,5.34-4.25,8.87-5.49c3.53-1.24,6.93-1.86,10.17-1.86c6.05,0,10.88,1.48,14.49,4.47c3.61,2.97,5.41,7.78,5.41,14.41L161.27,92.48L161.27,92.48z M148.29,88.18c-2.74,0-5.39,0.19-7.95,0.56c-2.56,0.38-4.87,1.01-6.93,1.92c-2.07,0.9-3.7,2.12-4.92,3.63c-1.22,1.5-1.84,3.4-1.84,5.66c0,1.6,0.34,3.01,1.03,4.25c0.7,1.24,1.56,2.26,2.65,3.04c1.09,0.79,2.29,1.39,3.63,1.8s2.69,0.62,4.06,0.62c3.46,0,6.31-0.53,8.53-1.6c2.24-1.05,4.02-2.42,5.36-4.12s2.26-3.63,2.76-5.77c0.51-2.14,0.75-4.32,0.75-6.5v-3.5H148.29L148.29,88.18z"/>
+ <line x1="116.36" y1="52" x2="116.36" y2="127.66" stroke="rgba(255,255,255,0.7)" stroke-width="0.3" fill="none"/>
+</svg></div>
+ <div class="footer-social">
+ <a href="https://www.instagram.com/menorca.agenda/" target="_blank" rel="noopener"><svg class="icon-ig" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg></a>
+ <div class="footer-line"></div>
+ <a href="https://www.facebook.com/menorca.agenda" target="_blank" rel="noopener"><svg class="icon-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+ </div>
+ <div class="footer-copy" id="fc1">© 2026 Tots els drets reservats. Avis Legal.</div>
+ </footer>
+</div>
+
+<!-- PAGE: DETAIL -->
+<div class="page" id="page-detail">
+ <div class="desk-layout">
+ <aside class="desk-sidebar">
+ <div class="cal-wrapper">
+ <div class="month-nav">
+ <button class="nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+ <div class="month-title"><h2 id="monthName2"></h2><span id="yearName2"></span></div>
+ <button class="nav-btn" onclick="changeMonth(1)">&#8250;</button>
+ </div>
+ <div class="weekdays"><div>Dil</div><div>Dim</div><div>Dix</div><div>Dij</div><div>Div</div><div>Dis</div><div>Diu</div></div>
+ <div class="days-grid" id="daysGrid2"></div>
+ </div>
+ <div class="divider"></div>
+ <div class="big-date" id="bigDate2"></div>
+ </aside>
+ <div class="desk-content">
+ <button class="detail-back" id="detail-back-btn" onclick="goTo('calendari')">← AGENDA</button>
+ <div class="detail-hero" id="detail-hero"></div>
+ <div class="detail-grid">
+ <div>
+ <div class="detail-title" id="detail-title"></div>
+ <div class="detail-date-row">
+ <div class="detail-chip"><span id="detail-date"></span></div>
+ <div class="detail-chip"><span id="detail-time"></span></div>
+ <div class="detail-chip"><span id="detail-loc"></span></div>
+ </div>
+ <p class="detail-desc" id="detail-desc"></p>
+ <span style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#9a9a9a" id="detail-cat"></span>
+ </div>
+ <div>
+ <div class="detail-price-box">
+ <div class="detail-price-label">PREU</div>
+ <div class="detail-price-val" id="detail-price">Gratuït</div>
+ <button class="reserve-btn" id="reserve-btn">RESERVAR</button>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+ <footer>
+ <div><svg style="height:38px;width:auto" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+ <path fill="white" d="M31.28,60.25h0.6c1.18,2.84,1.77,6.48,1.77,10.94c2.72-3.65,5.66-6.39,8.8-8.19c3.14-1.82,6.52-2.74,10.13-2.74c4.1,0,7.42,0.98,9.98,2.93c2.56,1.95,4.34,4.87,5.36,8.78c3.08-3.89,6.24-6.82,9.49-8.78c3.25-1.95,6.56-2.93,9.9-2.93c3.85,0,7.1,0.94,9.79,2.8c2.67,1.86,4.3,3.98,4.87,6.35c0.56,2.39,0.85,6.22,0.85,11.5v15.64c0,6.05,0.11,9.75,0.34,11.07c0.23,1.32,0.86,2.29,1.94,2.93c1.07,0.64,3.08,0.96,5.99,0.96v2.93H86.21v-2.93c2.63,0,4.49-0.32,5.56-0.92c1.07-0.6,1.73-1.54,1.97-2.8c0.24-1.24,0.36-5,0.36-11.22V79.21c0-3.51-0.19-6.16-0.58-7.95c-0.39-1.79-1.39-3.31-3.01-4.59c-1.62-1.26-3.72-1.92-6.31-1.92c-2.65,0-5.28,0.94-7.93,2.8s-5.34,4.68-8.01,8.46v20.52c0,5.56,0.08,9.04,0.23,10.45c0.13,1.43,0.71,2.52,1.71,3.31c1,0.79,2.76,1.17,5.34,1.17v2.93H51.43v-2.93c2.72,0,4.6-0.3,5.68-0.88s1.75-1.5,2.01-2.74c0.26-1.22,0.39-5,0.39-11.31V82.09c0-4.59-0.17-7.89-0.51-9.96c-0.34-2.05-1.39-3.81-3.14-5.28s-3.91-2.2-6.5-2.2c-2.52,0-5.07,0.85-7.69,2.54c-2.61,1.69-5.28,4.25-8.01,7.63v21.67c0,5.73,0.08,9.28,0.24,10.67c0.17,1.39,0.77,2.46,1.82,3.18s2.93,1.07,5.66,1.07v2.93H17.02v-2.86c2.67,0,4.55-0.32,5.62-0.92c1.07-0.6,1.73-1.54,1.97-2.76c0.24-1.22,0.36-4.98,0.36-11.26V80.98c0-5.92-0.09-9.57-0.28-10.9c-0.19-1.33-0.81-2.35-1.88-3.03S19.8,66.04,17,66.04v-2.93C22.75,62.51,27.52,61.57,31.28,60.25z"/>
+ <path fill="white" d="M161.27,92.48c0,2.56,0.02,4.87,0.06,6.9c0.04,2.03,0.09,3.93,0.17,5.66c0.08,1.73,0.17,3.36,0.28,4.87c0.09,1.5,0.28,3.01,0.49,4.51h-6.05c-0.43-2.56-0.66-5.39-0.66-8.48h-0.23c-1.88,3.4-4.19,5.88-6.97,7.46c-2.78,1.6-6.3,2.39-10.56,2.39c-2.16,0-4.28-0.28-6.37-0.85c-2.09-0.56-3.97-1.47-5.62-2.71c-1.65-1.24-3.01-2.84-4.06-4.81c-1.05-1.95-1.56-4.34-1.56-7.12c0-3.98,0.98-7.16,2.91-9.49c1.94-2.33,4.34-4.08,7.2-5.26c2.84-1.17,5.88-1.92,9.1-2.26s6.03-0.51,8.49-0.51h7.57v-3.16c0-4.51-1.33-7.76-4-9.73c-2.67-1.95-6.03-2.93-10.05-2.93c-5.77,0-10.86,1.95-15.26,5.88l-3.78-4.64c2.39-2.41,5.34-4.25,8.87-5.49c3.53-1.24,6.93-1.86,10.17-1.86c6.05,0,10.88,1.48,14.49,4.47c3.61,2.97,5.41,7.78,5.41,14.41L161.27,92.48L161.27,92.48z M148.29,88.18c-2.74,0-5.39,0.19-7.95,0.56c-2.56,0.38-4.87,1.01-6.93,1.92c-2.07,0.9-3.7,2.12-4.92,3.63c-1.22,1.5-1.84,3.4-1.84,5.66c0,1.6,0.34,3.01,1.03,4.25c0.7,1.24,1.56,2.26,2.65,3.04c1.09,0.79,2.29,1.39,3.63,1.8s2.69,0.62,4.06,0.62c3.46,0,6.31-0.53,8.53-1.6c2.24-1.05,4.02-2.42,5.36-4.12s2.26-3.63,2.76-5.77c0.51-2.14,0.75-4.32,0.75-6.5v-3.5H148.29L148.29,88.18z"/>
+ <line x1="116.36" y1="52" x2="116.36" y2="127.66" stroke="rgba(255,255,255,0.7)" stroke-width="0.3" fill="none"/>
+</svg></div>
+ <div class="footer-social">
+ <a href="https://www.instagram.com/menorca.agenda/" target="_blank" rel="noopener"><svg class="icon-ig" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg></a>
+ <div class="footer-line"></div>
+ <a href="https://www.facebook.com/menorca.agenda" target="_blank" rel="noopener"><svg class="icon-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+ </div>
+ <div class="footer-copy" id="fc2">© 2026 Tots els drets reservats. Avis Legal.</div>
+ </footer>
+</div>
+
+<!-- PAGE: NEWSLETTER -->
+<div class="page" id="page-newsletter">
+ <div class="desk-layout">
+ <aside class="desk-sidebar" style="background:#f8f7f4;border-right:none;"></aside>
+ <div class="desk-content" style="display:flex;align-items:center;">
+ <div class="form-wrap">
+ <h1 class="page-title" id="nl-title">Subscriu-te i rep els propers esdeveniments a Menorca</h1>
+ <div class="form-group"><input type="email" placeholder="Correu electrònic" id="nl-email"></div>
+ <button class="btn" id="nl-btn" onclick="submitNewsletter()">ENVIAR</button>
+ <div class="success-msg" id="nl-success">Gracies!</div>
+ </div>
+ </div>
+ </div>
+ <footer>
+ <div><svg style="height:38px;width:auto" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+ <path fill="white" d="M31.28,60.25h0.6c1.18,2.84,1.77,6.48,1.77,10.94c2.72-3.65,5.66-6.39,8.8-8.19c3.14-1.82,6.52-2.74,10.13-2.74c4.1,0,7.42,0.98,9.98,2.93c2.56,1.95,4.34,4.87,5.36,8.78c3.08-3.89,6.24-6.82,9.49-8.78c3.25-1.95,6.56-2.93,9.9-2.93c3.85,0,7.1,0.94,9.79,2.8c2.67,1.86,4.3,3.98,4.87,6.35c0.56,2.39,0.85,6.22,0.85,11.5v15.64c0,6.05,0.11,9.75,0.34,11.07c0.23,1.32,0.86,2.29,1.94,2.93c1.07,0.64,3.08,0.96,5.99,0.96v2.93H86.21v-2.93c2.63,0,4.49-0.32,5.56-0.92c1.07-0.6,1.73-1.54,1.97-2.8c0.24-1.24,0.36-5,0.36-11.22V79.21c0-3.51-0.19-6.16-0.58-7.95c-0.39-1.79-1.39-3.31-3.01-4.59c-1.62-1.26-3.72-1.92-6.31-1.92c-2.65,0-5.28,0.94-7.93,2.8s-5.34,4.68-8.01,8.46v20.52c0,5.56,0.08,9.04,0.23,10.45c0.13,1.43,0.71,2.52,1.71,3.31c1,0.79,2.76,1.17,5.34,1.17v2.93H51.43v-2.93c2.72,0,4.6-0.3,5.68-0.88s1.75-1.5,2.01-2.74c0.26-1.22,0.39-5,0.39-11.31V82.09c0-4.59-0.17-7.89-0.51-9.96c-0.34-2.05-1.39-3.81-3.14-5.28s-3.91-2.2-6.5-2.2c-2.52,0-5.07,0.85-7.69,2.54c-2.61,1.69-5.28,4.25-8.01,7.63v21.67c0,5.73,0.08,9.28,0.24,10.67c0.17,1.39,0.77,2.46,1.82,3.18s2.93,1.07,5.66,1.07v2.93H17.02v-2.86c2.67,0,4.55-0.32,5.62-0.92c1.07-0.6,1.73-1.54,1.97-2.76c0.24-1.22,0.36-4.98,0.36-11.26V80.98c0-5.92-0.09-9.57-0.28-10.9c-0.19-1.33-0.81-2.35-1.88-3.03S19.8,66.04,17,66.04v-2.93C22.75,62.51,27.52,61.57,31.28,60.25z"/>
+ <path fill="white" d="M161.27,92.48c0,2.56,0.02,4.87,0.06,6.9c0.04,2.03,0.09,3.93,0.17,5.66c0.08,1.73,0.17,3.36,0.28,4.87c0.09,1.5,0.28,3.01,0.49,4.51h-6.05c-0.43-2.56-0.66-5.39-0.66-8.48h-0.23c-1.88,3.4-4.19,5.88-6.97,7.46c-2.78,1.6-6.3,2.39-10.56,2.39c-2.16,0-4.28-0.28-6.37-0.85c-2.09-0.56-3.97-1.47-5.62-2.71c-1.65-1.24-3.01-2.84-4.06-4.81c-1.05-1.95-1.56-4.34-1.56-7.12c0-3.98,0.98-7.16,2.91-9.49c1.94-2.33,4.34-4.08,7.2-5.26c2.84-1.17,5.88-1.92,9.1-2.26s6.03-0.51,8.49-0.51h7.57v-3.16c0-4.51-1.33-7.76-4-9.73c-2.67-1.95-6.03-2.93-10.05-2.93c-5.77,0-10.86,1.95-15.26,5.88l-3.78-4.64c2.39-2.41,5.34-4.25,8.87-5.49c3.53-1.24,6.93-1.86,10.17-1.86c6.05,0,10.88,1.48,14.49,4.47c3.61,2.97,5.41,7.78,5.41,14.41L161.27,92.48L161.27,92.48z M148.29,88.18c-2.74,0-5.39,0.19-7.95,0.56c-2.56,0.38-4.87,1.01-6.93,1.92c-2.07,0.9-3.7,2.12-4.92,3.63c-1.22,1.5-1.84,3.4-1.84,5.66c0,1.6,0.34,3.01,1.03,4.25c0.7,1.24,1.56,2.26,2.65,3.04c1.09,0.79,2.29,1.39,3.63,1.8s2.69,0.62,4.06,0.62c3.46,0,6.31-0.53,8.53-1.6c2.24-1.05,4.02-2.42,5.36-4.12s2.26-3.63,2.76-5.77c0.51-2.14,0.75-4.32,0.75-6.5v-3.5H148.29L148.29,88.18z"/>
+ <line x1="116.36" y1="52" x2="116.36" y2="127.66" stroke="rgba(255,255,255,0.7)" stroke-width="0.3" fill="none"/>
+</svg></div>
+ <div class="footer-social">
+ <a href="https://www.instagram.com/menorca.agenda/" target="_blank" rel="noopener"><svg class="icon-ig" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg></a>
+ <div class="footer-line"></div>
+ <a href="https://www.facebook.com/menorca.agenda" target="_blank" rel="noopener"><svg class="icon-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+ </div>
+ <div class="footer-copy" id="fc3">© 2026 Tots els drets reservats. Avis Legal.</div>
+ </footer>
+</div>
+
+<!-- PAGE: CONTACTE -->
+<div class="page" id="page-contacte">
+ <div class="desk-layout">
+ <aside class="desk-sidebar" style="background:#f8f7f4;border-right:none;"></aside>
+ <div class="desk-content">
+ <div class="form-wrap">
+ <h1 class="page-title" id="contact-title">Contacta amb nosaltres</h1>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+ <div class="form-group"><input type="text" placeholder="cognom"></div>
+ <div class="form-group"><input type="text" placeholder="nom"></div>
+ </div>
+ <div class="form-group"><input type="email" placeholder="Correu electronic"></div>
+ <div class="form-group"><textarea placeholder="el teu missatge"></textarea></div>
+ <button class="btn" id="contact-btn" onclick="submitContact()">ENVIAR</button>
+ <div class="success-msg" id="contact-success">Missatge enviat!</div>
+ </div>
+ </div>
+ </div>
+ <footer>
+ <div><svg style="height:38px;width:auto" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+ <path fill="white" d="M31.28,60.25h0.6c1.18,2.84,1.77,6.48,1.77,10.94c2.72-3.65,5.66-6.39,8.8-8.19c3.14-1.82,6.52-2.74,10.13-2.74c4.1,0,7.42,0.98,9.98,2.93c2.56,1.95,4.34,4.87,5.36,8.78c3.08-3.89,6.24-6.82,9.49-8.78c3.25-1.95,6.56-2.93,9.9-2.93c3.85,0,7.1,0.94,9.79,2.8c2.67,1.86,4.3,3.98,4.87,6.35c0.56,2.39,0.85,6.22,0.85,11.5v15.64c0,6.05,0.11,9.75,0.34,11.07c0.23,1.32,0.86,2.29,1.94,2.93c1.07,0.64,3.08,0.96,5.99,0.96v2.93H86.21v-2.93c2.63,0,4.49-0.32,5.56-0.92c1.07-0.6,1.73-1.54,1.97-2.8c0.24-1.24,0.36-5,0.36-11.22V79.21c0-3.51-0.19-6.16-0.58-7.95c-0.39-1.79-1.39-3.31-3.01-4.59c-1.62-1.26-3.72-1.92-6.31-1.92c-2.65,0-5.28,0.94-7.93,2.8s-5.34,4.68-8.01,8.46v20.52c0,5.56,0.08,9.04,0.23,10.45c0.13,1.43,0.71,2.52,1.71,3.31c1,0.79,2.76,1.17,5.34,1.17v2.93H51.43v-2.93c2.72,0,4.6-0.3,5.68-0.88s1.75-1.5,2.01-2.74c0.26-1.22,0.39-5,0.39-11.31V82.09c0-4.59-0.17-7.89-0.51-9.96c-0.34-2.05-1.39-3.81-3.14-5.28s-3.91-2.2-6.5-2.2c-2.52,0-5.07,0.85-7.69,2.54c-2.61,1.69-5.28,4.25-8.01,7.63v21.67c0,5.73,0.08,9.28,0.24,10.67c0.17,1.39,0.77,2.46,1.82,3.18s2.93,1.07,5.66,1.07v2.93H17.02v-2.86c2.67,0,4.55-0.32,5.62-0.92c1.07-0.6,1.73-1.54,1.97-2.76c0.24-1.22,0.36-4.98,0.36-11.26V80.98c0-5.92-0.09-9.57-0.28-10.9c-0.19-1.33-0.81-2.35-1.88-3.03S19.8,66.04,17,66.04v-2.93C22.75,62.51,27.52,61.57,31.28,60.25z"/>
+ <path fill="white" d="M161.27,92.48c0,2.56,0.02,4.87,0.06,6.9c0.04,2.03,0.09,3.93,0.17,5.66c0.08,1.73,0.17,3.36,0.28,4.87c0.09,1.5,0.28,3.01,0.49,4.51h-6.05c-0.43-2.56-0.66-5.39-0.66-8.48h-0.23c-1.88,3.4-4.19,5.88-6.97,7.46c-2.78,1.6-6.3,2.39-10.56,2.39c-2.16,0-4.28-0.28-6.37-0.85c-2.09-0.56-3.97-1.47-5.62-2.71c-1.65-1.24-3.01-2.84-4.06-4.81c-1.05-1.95-1.56-4.34-1.56-7.12c0-3.98,0.98-7.16,2.91-9.49c1.94-2.33,4.34-4.08,7.2-5.26c2.84-1.17,5.88-1.92,9.1-2.26s6.03-0.51,8.49-0.51h7.57v-3.16c0-4.51-1.33-7.76-4-9.73c-2.67-1.95-6.03-2.93-10.05-2.93c-5.77,0-10.86,1.95-15.26,5.88l-3.78-4.64c2.39-2.41,5.34-4.25,8.87-5.49c3.53-1.24,6.93-1.86,10.17-1.86c6.05,0,10.88,1.48,14.49,4.47c3.61,2.97,5.41,7.78,5.41,14.41L161.27,92.48L161.27,92.48z M148.29,88.18c-2.74,0-5.39,0.19-7.95,0.56c-2.56,0.38-4.87,1.01-6.93,1.92c-2.07,0.9-3.7,2.12-4.92,3.63c-1.22,1.5-1.84,3.4-1.84,5.66c0,1.6,0.34,3.01,1.03,4.25c0.7,1.24,1.56,2.26,2.65,3.04c1.09,0.79,2.29,1.39,3.63,1.8s2.69,0.62,4.06,0.62c3.46,0,6.31-0.53,8.53-1.6c2.24-1.05,4.02-2.42,5.36-4.12s2.26-3.63,2.76-5.77c0.51-2.14,0.75-4.32,0.75-6.5v-3.5H148.29L148.29,88.18z"/>
+ <line x1="116.36" y1="52" x2="116.36" y2="127.66" stroke="rgba(255,255,255,0.7)" stroke-width="0.3" fill="none"/>
+</svg></div>
+ <div class="footer-social">
+ <a href="https://www.instagram.com/menorca.agenda/" target="_blank" rel="noopener"><svg class="icon-ig" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg></a>
+ <div class="footer-line"></div>
+ <a href="https://www.facebook.com/menorca.agenda" target="_blank" rel="noopener"><svg class="icon-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+ </div>
+ <div class="footer-copy" id="fc4">© 2026 Tots els drets reservats. Avis Legal.</div>
+ </footer>
+</div>
+
+<!-- PAGE: ESDEVENIMENT -->
+<div class="page" id="page-esdeveniment">
+ <div class="desk-layout">
+ <aside class="desk-sidebar" style="background:#f8f7f4;border-right:none;"></aside>
+ <div class="desk-content">
+ <div class="form-wrap">
+ <h1 class="page-title" id="esdev-title">El vostre esdeveniment</h1>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+ <div class="form-group"><label class="form-label">Cognom *</label><input type="text"></div>
+ <div class="form-group"><label class="form-label">Nom *</label><input type="text"></div>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+ <div class="form-group"><label class="form-label">Correu *</label><input type="email"></div>
+ <div class="form-group"><label class="form-label">Whatsapp</label><input type="tel"></div>
+ </div>
+ <div class="form-group"><label class="form-label">Titol de l eveniment *</label><input type="text"></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+ <div class="form-group"><label class="form-label">Lloc *</label><input type="text"></div>
+ <div class="form-group"><label class="form-label">Data *</label><input type="text" placeholder="DD/MM/AAAA"></div>
+ </div>
+ <div class="form-group"><label class="form-label">Hores *</label>
+ <div class="time-row" style="max-width:180px">
+ <div class="time-input"><select><option>--</option><option>08</option><option>09</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option></select><span class="time-arrow">+-</span></div>
+ <span class="time-sep">:</span>
+ <div class="time-input"><select><option>--</option><option>00</option><option>15</option><option>30</option><option>45</option></select><span class="time-arrow">+-</span></div>
+ </div>
+ </div>
+ <div class="form-group"><label class="form-label">Descripcio</label><textarea></textarea></div>
+ <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+ <div class="upload-icon">☁</div>
+ <div class="upload-text">Adjunteu els fitxers o importeu la vostra imatge</div>
+ <div style="margin-top:6px"><span class="upload-link">Trieu l arxiu</span></div>
+ <input type="file" id="file-input" accept="image/*">
+ </div>
+ <button class="btn" onclick="submitEsdeveniment()">ENVIAR</button>
+ <div class="success-msg" id="esdev-success">Gracies!</div>
+ </div>
+ </div>
+ </div>
+ <footer>
+ <div><svg style="height:38px;width:auto" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+ <path fill="white" d="M31.28,60.25h0.6c1.18,2.84,1.77,6.48,1.77,10.94c2.72-3.65,5.66-6.39,8.8-8.19c3.14-1.82,6.52-2.74,10.13-2.74c4.1,0,7.42,0.98,9.98,2.93c2.56,1.95,4.34,4.87,5.36,8.78c3.08-3.89,6.24-6.82,9.49-8.78c3.25-1.95,6.56-2.93,9.9-2.93c3.85,0,7.1,0.94,9.79,2.8c2.67,1.86,4.3,3.98,4.87,6.35c0.56,2.39,0.85,6.22,0.85,11.5v15.64c0,6.05,0.11,9.75,0.34,11.07c0.23,1.32,0.86,2.29,1.94,2.93c1.07,0.64,3.08,0.96,5.99,0.96v2.93H86.21v-2.93c2.63,0,4.49-0.32,5.56-0.92c1.07-0.6,1.73-1.54,1.97-2.8c0.24-1.24,0.36-5,0.36-11.22V79.21c0-3.51-0.19-6.16-0.58-7.95c-0.39-1.79-1.39-3.31-3.01-4.59c-1.62-1.26-3.72-1.92-6.31-1.92c-2.65,0-5.28,0.94-7.93,2.8s-5.34,4.68-8.01,8.46v20.52c0,5.56,0.08,9.04,0.23,10.45c0.13,1.43,0.71,2.52,1.71,3.31c1,0.79,2.76,1.17,5.34,1.17v2.93H51.43v-2.93c2.72,0,4.6-0.3,5.68-0.88s1.75-1.5,2.01-2.74c0.26-1.22,0.39-5,0.39-11.31V82.09c0-4.59-0.17-7.89-0.51-9.96c-0.34-2.05-1.39-3.81-3.14-5.28s-3.91-2.2-6.5-2.2c-2.52,0-5.07,0.85-7.69,2.54c-2.61,1.69-5.28,4.25-8.01,7.63v21.67c0,5.73,0.08,9.28,0.24,10.67c0.17,1.39,0.77,2.46,1.82,3.18s2.93,1.07,5.66,1.07v2.93H17.02v-2.86c2.67,0,4.55-0.32,5.62-0.92c1.07-0.6,1.73-1.54,1.97-2.76c0.24-1.22,0.36-4.98,0.36-11.26V80.98c0-5.92-0.09-9.57-0.28-10.9c-0.19-1.33-0.81-2.35-1.88-3.03S19.8,66.04,17,66.04v-2.93C22.75,62.51,27.52,61.57,31.28,60.25z"/>
+ <path fill="white" d="M161.27,92.48c0,2.56,0.02,4.87,0.06,6.9c0.04,2.03,0.09,3.93,0.17,5.66c0.08,1.73,0.17,3.36,0.28,4.87c0.09,1.5,0.28,3.01,0.49,4.51h-6.05c-0.43-2.56-0.66-5.39-0.66-8.48h-0.23c-1.88,3.4-4.19,5.88-6.97,7.46c-2.78,1.6-6.3,2.39-10.56,2.39c-2.16,0-4.28-0.28-6.37-0.85c-2.09-0.56-3.97-1.47-5.62-2.71c-1.65-1.24-3.01-2.84-4.06-4.81c-1.05-1.95-1.56-4.34-1.56-7.12c0-3.98,0.98-7.16,2.91-9.49c1.94-2.33,4.34-4.08,7.2-5.26c2.84-1.17,5.88-1.92,9.1-2.26s6.03-0.51,8.49-0.51h7.57v-3.16c0-4.51-1.33-7.76-4-9.73c-2.67-1.95-6.03-2.93-10.05-2.93c-5.77,0-10.86,1.95-15.26,5.88l-3.78-4.64c2.39-2.41,5.34-4.25,8.87-5.49c3.53-1.24,6.93-1.86,10.17-1.86c6.05,0,10.88,1.48,14.49,4.47c3.61,2.97,5.41,7.78,5.41,14.41L161.27,92.48L161.27,92.48z M148.29,88.18c-2.74,0-5.39,0.19-7.95,0.56c-2.56,0.38-4.87,1.01-6.93,1.92c-2.07,0.9-3.7,2.12-4.92,3.63c-1.22,1.5-1.84,3.4-1.84,5.66c0,1.6,0.34,3.01,1.03,4.25c0.7,1.24,1.56,2.26,2.65,3.04c1.09,0.79,2.29,1.39,3.63,1.8s2.69,0.62,4.06,0.62c3.46,0,6.31-0.53,8.53-1.6c2.24-1.05,4.02-2.42,5.36-4.12s2.26-3.63,2.76-5.77c0.51-2.14,0.75-4.32,0.75-6.5v-3.5H148.29L148.29,88.18z"/>
+ <line x1="116.36" y1="52" x2="116.36" y2="127.66" stroke="rgba(255,255,255,0.7)" stroke-width="0.3" fill="none"/>
+</svg></div>
+ <div class="footer-social">
+ <a href="https://www.instagram.com/menorca.agenda/" target="_blank" rel="noopener"><svg class="icon-ig" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg></a>
+ <div class="footer-line"></div>
+ <a href="https://www.facebook.com/menorca.agenda" target="_blank" rel="noopener"><svg class="icon-fb" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+ </div>
+ <div class="footer-copy" id="fc5">© 2026 Tots els drets reservats. Avis Legal.</div>
+ </footer>
+</div>
+<script>
+// ══════════════════════════════════════════
+// ── TRANSLATIONS ──
+// ══════════════════════════════════════════
+const T = {
+ ca: {
+ months: ['Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'],
+ weekdays: ['Dil','Dim','Dix','Dij','Div','Dis','Diu'],
+ actLabel: 'Activitats del dia',
+ noAct: 'Cap activitat disponible per a aquest dia',
+ menu: ['AGENDA','NEWSLETTER','EL VOSTRE ESDEVENIMENT','CONTACTE'],
+ navBack: '← AGENDA',
+ reserve: 'RESERVAR PLAÇA',
+ send: 'ENVIAR',
+ filters: ['Tots','Música','Gastronomia','Natura','Cultura','Esport'],
+ newsletterTitle: 'Subscriu-te i rep els propers esdeveniments a Menorca',
+ newsletterPlaceholder: 'Correu electrònic',
+ newsletterSuccess: 'Gràcies! Aviat rebràs les novetats de Menorca. ',
+ contactTitle: 'Contacta amb nosaltres',
+ contactFields: ['cognom','nom','Correu electrònic','el teu missatge'],
+ contactSuccess: 'Missatge enviat! Et respondrem aviat. ',
+ submitEventTitle: "Estàs organitzant un esdeveniment? Comparteix aquí la informació que apareixerà a l'agenda",
+ submitFields: ['Cognom','Nom','Correu electrònic','Whatsapp','Títol de l\'esdeveniment','Lloc','Data','Hores','Descripció de l\'esdeveniment'],
+ submitSuccess: "Gràcies! Hem rebut el teu esdeveniment. El revisarem i l'afegirem a l'agenda. ",
+ uploadText: 'Adjunteu els binaris deixant-los anar aquí o\nImporta la teva imatge',
+ copyright: '© 2026 Tots els drets reservats. Avís Legal.',
+ events: [
+ { id:1, emoji:'', date:'26.03.2026', rawDate:[2026,2,26], time:'21:00', title:'Concert de Jazz a la Plaça', loc:'Plaça de la Llibertat, Maó', cat:'Música', price:'Gratuït', desc:'Una vetllada màgica amb els millors músics de l\'illa interpretant estàndards de jazz sota les estrelles. L\'event tindrà lloc a la icònica plaça del centre de Maó, amb servei de bar.' },
+ { id:2, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'10:00', title:'Taller de cuina menorquina', loc:'Mercat de Maó', cat:'Gastronomia', price:'35€', desc:'Aprèn a preparar els plats més tradicionals de Menorca de la mà de cuiners locals. Inclou degustació i receptari.' },
+ { id:3, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'09:00', title:'Ruta en BTT pel Camí de Cavalls', loc:'Sortida: Es Mercadal', cat:'Esport', price:'20€', desc:'Recorregut de 30km per la ruta patrimonial de Menorca amb guia expert. Material i assegurança inclosos.' },
+ { id:4, emoji:'', date:'05.04.2026', rawDate:[2026,3,5], time:'20:00', title:'Teatre: La Gata sobre la Teulada', loc:'Teatre Municipal de Ciutadella', cat:'Cultura', price:'15€', desc:'Representació teatral a càrrec de la companyia local "Escena Viva". Espectacle per a tots els públics.' },
+ { id:5, emoji:'', date:'12.04.2026', rawDate:[2026,3,12], time:'08:30', title:"Observació d'aus a s'Albufera", loc:"s'Albufera des Grau", cat:'Natura', price:'Gratuït', desc:"Sortida matinal d'observació d'aus amb ornitòleg expert al Parc Natural de s'Albufera des Grau." },
+ { id:6, emoji:'', date:'19.04.2026', rawDate:[2026,3,19], time:'18:00', title:'Degustació de vins de Menorca', loc:'Bodega Binifadet', cat:'Gastronomia', price:'28€', desc:"Visita a la bodega i cata de 6 vins de la denominació d'origen Menorca. Tapes de productes locals incloses." },
+ ],
+ activities: {
+ '2026-3-26': [{time:'09:00',name:'Visita guiada al centre històric',detail:'2h · Grup màxim 12 p.',price:'18€'},{time:'21:00',name:'Concert de Jazz a la Plaça',detail:'3h · Gratuït',price:'—'}],
+ '2026-3-28': [{time:'09:00',name:'Ruta en BTT pel Camí de Cavalls',detail:'5h · 30km',price:'20€'},{time:'10:00',name:'Taller de cuina menorquina',detail:"3h · Inclou àpat",price:'35€'}],
+ '2026-4-5': [{time:'20:00',name:'Teatre: La Gata sobre la Teulada',detail:'2h · Teatre Municipal',price:'15€'}],
+ }
+ },
+ es: {
+ months: ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
+ weekdays: ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],
+ actLabel: 'Actividades del día',
+ noAct: 'No hay actividades para este día',
+ menu: ['AGENDA','NEWSLETTER','TU EVENTO','CONTACTO'],
+ navBack: '← AGENDA',
+ reserve: 'RESERVAR PLAZA',
+ send: 'ENVIAR',
+ filters: ['Todos','Música','Gastronomía','Naturaleza','Cultura','Deporte'],
+ newsletterTitle: 'Suscríbete y recibe los próximos eventos en Menorca',
+ newsletterPlaceholder: 'Correo electrónico',
+ newsletterSuccess: '¡Gracias! Pronto recibirás las novedades de Menorca. ',
+ contactTitle: 'Contáctanos',
+ contactFields: ['apellido','nombre','Correo electrónico','tu mensaje'],
+ contactSuccess: '¡Mensaje enviado! Te responderemos pronto. ',
+ submitEventTitle: '¿Estás organizando un evento? Comparte aquí la información que aparecerá en la agenda',
+ submitFields: ['Apellido','Nombre','Correo electrónico','Whatsapp','Título del evento','Lugar','Fecha','Horas','Descripción del evento'],
+ submitSuccess: '¡Gracias! Hemos recibido tu evento. Lo revisaremos y lo añadiremos a la agenda. ',
+ uploadText: 'Adjunta los archivos arrastrándolos aquí o\nImporta tu imagen',
+ copyright: '© 2026 Todos los derechos reservados. Aviso Legal.',
+ events: [
+ { id:1, emoji:'', date:'26.03.2026', rawDate:[2026,2,26], time:'21:00', title:'Concierto de Jazz en la Plaza', loc:'Plaza de la Libertad, Mahón', cat:'Música', price:'Gratuito', desc:'Una velada mágica con los mejores músicos de la isla interpretando estándares de jazz bajo las estrellas.' },
+ { id:2, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'10:00', title:'Taller de cocina menorquina', loc:'Mercado de Mahón', cat:'Gastronomía', price:'35€', desc:'Aprende a preparar los platos más tradicionales de Menorca de la mano de cocineros locales. Incluye degustación.' },
+ { id:3, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'09:00', title:'Ruta en BTT por el Camino de Caballos', loc:'Salida: Es Mercadal', cat:'Deporte', price:'20€', desc:'Recorrido de 30km por la ruta patrimonial de Menorca con guía experto. Material y seguro incluidos.' },
+ { id:4, emoji:'', date:'05.04.2026', rawDate:[2026,3,5], time:'20:00', title:'Teatro: La Gata sobre el Tejado', loc:'Teatro Municipal de Ciutadella', cat:'Cultura', price:'15€', desc:'Representación teatral a cargo de la compañía local "Escena Viva". Espectáculo para todos los públicos.' },
+ { id:5, emoji:'', date:'12.04.2026', rawDate:[2026,3,12], time:'08:30', title:"Observación de aves en s'Albufera", loc:"s'Albufera des Grau", cat:'Naturaleza', price:'Gratuito', desc:"Salida matinal de observación de aves con ornitólogo experto en el Parque Natural de s'Albufera." },
+ { id:6, emoji:'', date:'19.04.2026', rawDate:[2026,3,19], time:'18:00', title:'Cata de vinos de Menorca', loc:'Bodega Binifadet', cat:'Gastronomía', price:'28€', desc:"Visita a la bodega y cata de 6 vinos de la denominación de origen Menorca. Tapas de productos locales incluidas." },
+ ],
+ activities: {
+ '2026-3-26': [{time:'09:00',name:'Visita guiada al centro histórico',detail:'2h · Grupo máx. 12 p.',price:'18€'},{time:'21:00',name:'Concierto de Jazz en la Plaza',detail:'3h · Gratuito',price:'—'}],
+ '2026-3-28': [{time:'09:00',name:'Ruta en BTT Camino de Caballos',detail:'5h · 30km',price:'20€'},{time:'10:00',name:'Taller de cocina menorquina',detail:'3h · Incluye comida',price:'35€'}],
+ '2026-4-5': [{time:'20:00',name:'Teatro: La Gata sobre el Tejado',detail:'2h · Teatro Municipal',price:'15€'}],
+ }
+ },
+ en: {
+ months: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+ weekdays: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+ actLabel: 'Activities of the day',
+ noAct: 'No activities available for this day',
+ menu: ['AGENDA','NEWSLETTER','YOUR EVENT','CONTACT'],
+ navBack: '← AGENDA',
+ reserve: 'BOOK A SPOT',
+ send: 'SEND',
+ filters: ['All','Music','Food','Nature','Culture','Sport'],
+ newsletterTitle: 'Subscribe and receive upcoming events in Menorca',
+ newsletterPlaceholder: 'Email address',
+ newsletterSuccess: 'Thank you! You will soon receive news from Menorca. ',
+ contactTitle: 'Contact us',
+ contactFields: ['last name','first name','Email address','your message'],
+ contactSuccess: 'Message sent! We will get back to you soon. ',
+ submitEventTitle: 'Are you organising an event? Share the information that will appear in the agenda',
+ submitFields: ['Last name','First name','Email address','Whatsapp','Event title','Venue','Date','Time','Event description'],
+ submitSuccess: 'Thank you! We have received your event. We will review it and add it to the agenda. ',
+ uploadText: 'Drag and drop files here or\nImport your image',
+ copyright: '© 2026 All rights reserved. Legal Notice.',
+ events: [
+ { id:1, emoji:'', date:'26.03.2026', rawDate:[2026,2,26], time:'21:00', title:'Jazz Concert at the Square', loc:'Plaza de la Llibertat, Maó', cat:'Music', price:'Free', desc:'A magical evening with the island\'s best musicians performing jazz standards under the stars in the heart of Maó.' },
+ { id:2, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'10:00', title:'Menorcan Cooking Workshop', loc:'Maó Market', cat:'Food', price:'35€', desc:'Learn to prepare the most traditional dishes of Menorca with local chefs. Includes tasting and recipe booklet.' },
+ { id:3, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'09:00', title:'MTB Ride on the Camí de Cavalls', loc:'Start: Es Mercadal', cat:'Sport', price:'20€', desc:'30km ride along Menorca\'s heritage trail with an expert guide. Equipment and insurance included.' },
+ { id:4, emoji:'', date:'05.04.2026', rawDate:[2026,3,5], time:'20:00', title:'Theatre: Cat on a Hot Tin Roof', loc:'Municipal Theatre, Ciutadella', cat:'Culture', price:'15€', desc:'Theatrical performance by the local company "Escena Viva". Show suitable for all audiences.' },
+ { id:5, emoji:'', date:'12.04.2026', rawDate:[2026,3,12], time:'08:30', title:"Birdwatching at s'Albufera", loc:"s'Albufera des Grau", cat:'Nature', price:'Free', desc:"Morning birdwatching outing with an expert ornithologist in the s'Albufera des Grau Natural Park." },
+ { id:6, emoji:'', date:'19.04.2026', rawDate:[2026,3,19], time:'18:00', title:'Menorcan Wine Tasting', loc:'Binifadet Winery', cat:'Food', price:'28€', desc:'Winery visit and tasting of 6 wines from the Menorca designation of origin. Local tapas included.' },
+ ],
+ activities: {
+ '2026-3-26': [{time:'09:00',name:'Guided tour of the historic centre',detail:'2h · Max 12 people',price:'18€'},{time:'21:00',name:'Jazz Concert at the Square',detail:'3h · Free',price:'—'}],
+ '2026-3-28': [{time:'09:00',name:'MTB Ride on Camí de Cavalls',detail:'5h · 30km',price:'20€'},{time:'10:00',name:'Menorcan Cooking Workshop',detail:'3h · Meal included',price:'35€'}],
+ '2026-4-5': [{time:'20:00',name:'Theatre: Cat on a Hot Tin Roof',detail:'2h · Municipal Theatre',price:'15€'}],
+ }
+ },
+ fr: {
+ months: ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
+ weekdays: ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],
+ actLabel: 'Activités du jour',
+ noAct: 'Aucune activité disponible pour ce jour',
+ menu: ['AGENDA','NEWSLETTER','VOTRE ÉVÉNEMENT','CONTACT'],
+ navBack: '← AGENDA',
+ reserve: 'RÉSERVER UNE PLACE',
+ send: 'ENVOYER',
+ filters: ['Tous','Musique','Gastronomie','Nature','Culture','Sport'],
+ newsletterTitle: 'Abonnez-vous et recevez les prochains événements à Minorque',
+ newsletterPlaceholder: 'Adresse e-mail',
+ newsletterSuccess: 'Merci ! Vous recevrez bientôt les actualités de Minorque. ',
+ contactTitle: 'Contactez-nous',
+ contactFields: ['nom de famille','prénom','Adresse e-mail','votre message'],
+ contactSuccess: 'Message envoyé ! Nous vous répondrons bientôt. ',
+ submitEventTitle: 'Vous organisez un événement ? Partagez ici les informations qui apparaîtront dans l\'agenda',
+ submitFields: ['Nom de famille','Prénom','Adresse e-mail','Whatsapp','Titre de l\'événement','Lieu','Date','Heure','Description de l\'événement'],
+ submitSuccess: 'Merci ! Nous avons bien reçu votre événement. Nous le vérifierons et l\'ajouterons à l\'agenda. ',
+ uploadText: 'Déposez les fichiers ici ou\nImportez votre image',
+ copyright: '© 2026 Tous droits réservés. Mentions légales.',
+ events: [
+ { id:1, emoji:'', date:'26.03.2026', rawDate:[2026,2,26], time:'21:00', title:'Concert de Jazz sur la Place', loc:'Plaça de la Llibertat, Maó', cat:'Musique', price:'Gratuit', desc:'Une soirée magique avec les meilleurs musiciens de l\'île interprétant des standards de jazz sous les étoiles au cœur de Maó.' },
+ { id:2, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'10:00', title:'Atelier de cuisine minorquine', loc:'Marché de Maó', cat:'Gastronomie', price:'35€', desc:'Apprenez à préparer les plats les plus traditionnels de Minorque avec des cuisiniers locaux. Dégustation et livre de recettes inclus.' },
+ { id:3, emoji:'', date:'28.03.2026', rawDate:[2026,2,28], time:'09:00', title:'Balade VTT sur le Camí de Cavalls', loc:'Départ : Es Mercadal', cat:'Sport', price:'20€', desc:'Parcours de 30km sur le sentier patrimonial de Minorque avec un guide expert. Matériel et assurance inclus.' },
+ { id:4, emoji:'', date:'05.04.2026', rawDate:[2026,3,5], time:'20:00', title:'Théâtre : La Chatte sur un toit brûlant', loc:'Théâtre Municipal de Ciutadella', cat:'Culture', price:'15€', desc:'Représentation théâtrale par la compagnie locale "Escena Viva". Spectacle tout public.' },
+ { id:5, emoji:'', date:'12.04.2026', rawDate:[2026,3,12], time:'08:30', title:"Observation d'oiseaux à s'Albufera", loc:"s'Albufera des Grau", cat:'Nature', price:'Gratuit', desc:"Sortie matinale d'observation d'oiseaux avec un ornithologue expert dans le Parc Naturel de s'Albufera des Grau." },
+ { id:6, emoji:'', date:'19.04.2026', rawDate:[2026,3,19], time:'18:00', title:'Dégustation de vins de Minorque', loc:'Bodega Binifadet', cat:'Gastronomie', price:'28€', desc:"Visite de la cave et dégustation de 6 vins de l'appellation d'origine Minorque. Tapas de produits locaux incluses." },
+ ],
+ activities: {
+ '2026-3-26': [{time:'09:00',name:'Visite guidée du centre historique',detail:'2h · Groupe 12 pers. max',price:'18€'},{time:'21:00',name:'Concert de Jazz sur la Place',detail:'3h · Gratuit',price:'—'}],
+ '2026-3-28': [{time:'09:00',name:'Balade VTT Camí de Cavalls',detail:'5h · 30km',price:'20€'},{time:'10:00',name:'Atelier de cuisine minorquine',detail:'3h · Repas inclus',price:'35€'}],
+ '2026-4-5': [{time:'20:00',name:'Théâtre : La Chatte sur un toit brûlant',detail:'2h · Théâtre Municipal',price:'15€'}],
+ }
+ }
+};
+
+// SVG flags - precise circular crop
+const FLAG_SVGS = {
+ ca: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;border-radius:50%;display:block">
+ <clipPath id="cc"><circle cx="18" cy="18" r="18"/></clipPath>
+ <g clip-path="url(#cc)">
+ <rect width="36" height="36" fill="#FCCC00"/>
+ <rect y="0" width="36" height="4.5" fill="#C00"/>
+ <rect y="9" width="36" height="4.5" fill="#C00"/>
+ <rect y="18" width="36" height="4.5" fill="#C00"/>
+ <rect y="27" width="36" height="4.5" fill="#C00"/>
+ <rect y="31.5" width="36" height="4.5" fill="#C00"/>
+ </g>
+ </svg>`,
+ es: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;border-radius:50%;display:block">
+ <clipPath id="ce"><circle cx="18" cy="18" r="18"/></clipPath>
+ <g clip-path="url(#ce)">
+ <rect width="36" height="36" fill="#AA151B"/>
+ <rect y="9" width="36" height="18" fill="#F1BF00"/>
+ <rect x="13" y="13" width="4" height="7" rx="0.5" fill="#AA151B" opacity="0.6"/>
+ <rect x="12" y="13" width="6" height="1.5" rx="0.5" fill="#AA151B" opacity="0.7"/>
+ <rect x="12" y="19" width="6" height="1.5" rx="0.5" fill="#AA151B" opacity="0.7"/>
+ </g>
+ </svg>`,
+ en: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;border-radius:50%;display:block">
+ <clipPath id="cn"><circle cx="18" cy="18" r="18"/></clipPath>
+ <g clip-path="url(#cn)">
+ <rect width="36" height="36" fill="#012169"/>
+ <line x1="0" y1="0" x2="36" y2="36" stroke="white" stroke-width="5.5"/>
+ <line x1="36" y1="0" x2="0" y2="36" stroke="white" stroke-width="5.5"/>
+ <line x1="0" y1="0" x2="36" y2="36" stroke="#C8102E" stroke-width="2.8"/>
+ <line x1="36" y1="0" x2="0" y2="36" stroke="#C8102E" stroke-width="2.8"/>
+ <rect x="15.3" y="0" width="5.4" height="36" fill="white"/>
+ <rect x="0" y="15.3" width="36" height="5.4" fill="white"/>
+ <rect x="16.2" y="0" width="3.6" height="36" fill="#C8102E"/>
+ <rect x="0" y="16.2" width="36" height="3.6" fill="#C8102E"/>
+ </g>
+ </svg>`,
+ fr: `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;border-radius:50%;display:block">
+ <clipPath id="cf"><circle cx="18" cy="18" r="18"/></clipPath>
+ <g clip-path="url(#cf)">
+ <rect width="36" height="36" fill="#ED2939"/>
+ <rect width="24" height="36" fill="white"/>
+ <rect width="12" height="36" fill="#002395"/>
+ </g>
+ </svg>`
+};
+
+let _fid = 0;
+function flagHTML(lang){
+ const id = ++_fid;
+ const svg = (FLAG_SVGS[lang] || FLAG_SVGS.ca)
+ .replace(/id="cc"/g, `id="fc${id}"`)
+ .replace(/clip-path="url\(#cc\)"/g, `clip-path="url(#fc${id})"`)
+ .replace(/id="ce"/g, `id="fe${id}"`)
+ .replace(/clip-path="url\(#ce\)"/g, `clip-path="url(#fe${id})"`)
+ .replace(/id="cn"/g, `id="fn${id}"`)
+ .replace(/clip-path="url\(#cn\)"/g, `clip-path="url(#fn${id})"`)
+ .replace(/id="cf"/g, `id="ff${id}"`)
+ .replace(/clip-path="url\(#cf\)"/g, `clip-path="url(#ff${id})"`);
+ return svg;
+}
+
+// ── LANGUAGE STATE ──
+let lang = 'ca';
+
+function detectLang() {
+ const nav = (navigator.language || navigator.userLanguage || 'ca').toLowerCase().split('-')[0];
+ if(['fr'].includes(nav)) return 'fr';
+ if(['es'].includes(nav)) return 'es';
+ if(['en'].includes(nav)) return 'en';
+ return 'ca';
+}
+
+function setLang(l, e) {
+ if(e){ e.stopPropagation(); }
+ lang = l;
+ closeLangMenu();
+ applyTranslations();
+ renderCalendar();
+ renderAgenda();
+}
+
+function toggleLangMenu(e) {
+ e.stopPropagation();
+ // Find the dropdown sibling of the clicked button
+ const sw = e.currentTarget.closest('.lang-switcher');
+ const dd = sw ? sw.querySelector('.lang-dropdown') : document.getElementById('lang-dropdown');
+ const isOpen = dd.classList.contains('open');
+ // Close all dropdowns first
+ document.querySelectorAll('.lang-dropdown').forEach(d => d.classList.remove('open'));
+ if (!isOpen) dd.classList.add('open');
+}
+function closeLangMenu() {
+ document.querySelectorAll('.lang-dropdown').forEach(d => d.classList.remove('open'));
+}
+document.addEventListener('click', closeLangMenu);
+
+function buildLangSwitchers() {
+ document.querySelectorAll('.lang-current').forEach(el => {
+ el.innerHTML = flagHTML(lang);
+ });
+ document.querySelectorAll('.lang-option').forEach(opt => {
+ const l = opt.dataset.lang;
+ opt.innerHTML = flagHTML(l);
+ opt.style.display = (l === lang) ? 'none' : 'flex';
+ });
+}
+
+function applyTranslations() {
+ const t = T[lang];
+ buildLangSwitchers();
+
+ // Weekdays
+ document.querySelectorAll('.weekdays div').forEach((el,i) => el.textContent = t.weekdays[i]);
+
+ // Activities label
+ const al = document.getElementById('act-label-el');
+ if(al) al.textContent = t.actLabel;
+
+ // Nav menu links
+ const navLinks = document.querySelectorAll('nav a');
+ const menuKeys = ['calendari','newsletter','esdeveniment','contacte'];
+ navLinks.forEach((a,i) => { if(t.menu[i]) a.textContent = t.menu[i]; });
+
+ // Page titles
+ const titlesMap = {
+ 'nl-title': t.newsletterTitle,
+ 'contact-title': t.contactTitle,
+ 'esdev-title': t.submitEventTitle,
+ };
+ Object.entries(titlesMap).forEach(([id,txt]) => {
+ const el = document.getElementById(id); if(el) el.textContent = txt;
+ });
+
+ // Newsletter placeholder & button
+ const nlEmail = document.getElementById('nl-email');
+ if(nlEmail) nlEmail.placeholder = t.newsletterPlaceholder;
+ const nlBtn = document.getElementById('nl-btn');
+ if(nlBtn) nlBtn.textContent = t.send;
+
+ // Contact placeholders
+ const cFields = document.querySelectorAll('#page-contacte input, #page-contacte textarea');
+ cFields.forEach((f,i) => { if(t.contactFields[i]) f.placeholder = t.contactFields[i]; });
+ const cBtn = document.getElementById('contact-btn');
+ if(cBtn) cBtn.textContent = t.send;
+
+ // Back button
+ const back = document.getElementById('detail-back-btn');
+ if(back) back.textContent = t.navBack;
+
+ // Reserve button
+ const res = document.getElementById('reserve-btn');
+ if(res) res.textContent = t.reserve;
+
+ // Footer copyright
+ document.querySelectorAll('.footer-copy').forEach(el => el.textContent = t.copyright);
+
+ // Success messages
+ const nlSucc = document.getElementById('nl-success');
+ if(nlSucc) nlSucc.textContent = t.newsletterSuccess;
+ const ctSucc = document.getElementById('contact-success');
+ if(ctSucc) ctSucc.textContent = t.contactSuccess;
+ const evSucc = document.getElementById('esdev-success');
+ if(evSucc) evSucc.textContent = t.submitSuccess;
+}
+
+// ── NAVIGATION ──
+const pages = { agenda:'page-agenda', calendari:'page-calendari', detail:'page-detail', newsletter:'page-newsletter', esdeveniment:'page-esdeveniment', contacte:'page-contacte' };
+const navIds = { calendari:'nav-agenda', newsletter:'nav-newsletter', esdeveniment:'nav-esdeveniment', contacte:'nav-contacte' };
+let currentPage = 'calendari';
+
+function goTo(page) {
+ document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+ const el = document.getElementById(pages[page]);
+ if(el) { el.classList.add('active'); window.scrollTo(0,0); }
+ currentPage = page;
+ Object.entries(navIds).forEach(([k,v]) => {
+ const a = document.getElementById(v);
+ if(a) a.classList.toggle('active-nav', k===page);
+ });
+}
+
+function openMenu() { document.getElementById('menu-overlay').classList.add('open'); }
+function closeMenu() { document.getElementById('menu-overlay').classList.remove('open'); }
+
+// ── AGENDA LIST ──
+function renderAgenda() {
+ const t = T[lang];
+ const list = document.getElementById('events-list');
+ list.innerHTML = '';
+ t.events.forEach(ev => {
+ const card = document.createElement('div');
+ card.className = 'event-card';
+ card.innerHTML = `
+ <div class="event-thumb"><span class="event-thumb-emoji">${ev.emoji}</span></div>
+ <div class="event-meta">
+ <div class="event-date">${ev.date} · ${ev.time}</div>
+ <div class="event-title">${ev.title}</div>
+ <div class="event-loc">${ev.loc}</div>
+ </div>
+ <div class="event-cat">${ev.cat}</div>`;
+ card.addEventListener('click', () => openDetail(ev));
+ list.appendChild(card);
+ });
+}
+
+function openDetail(ev) {
+ const t = T[lang];
+ document.getElementById('detail-hero').textContent = '';
+ document.getElementById('detail-title').textContent = ev.title;
+ document.getElementById('detail-date').textContent = ev.date;
+ document.getElementById('detail-time').textContent = ev.time;
+ document.getElementById('detail-loc').textContent = ev.loc;
+ document.getElementById('detail-desc').textContent = ev.desc;
+ document.getElementById('detail-price').textContent = ev.price;
+ document.getElementById('detail-cat').textContent = ev.cat;
+ const res = document.getElementById('reserve-btn');
+ if(res) res.textContent = t.reserve;
+ goTo('detail');
+}
+
+// Filter chips
+document.querySelectorAll('.filter-chip').forEach(chip => {
+ chip.addEventListener('click', function() {
+ document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+ this.classList.add('active');
+ });
+});
+
+// ── CALENDAR ──
+let currentDate = new Date(2026,2,1);
+let selDay=26, selMonth=2, selYear=2026;
+
+function getKey(y,m,d){ return `${y}-${m+1}-${d}`; }
+function hasAct(y,m,d){ return !!(T[lang].activities||{})[getKey(y,m,d)]; }
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function renderCalendar() {
+ const t = T[lang];
+ const y = currentDate.getFullYear(), m = currentDate.getMonth();
+ document.getElementById('monthName').textContent = t.months[m].toUpperCase();
+ document.getElementById('yearName').textContent = y;
+ // Weekdays
+ document.querySelectorAll('.weekdays div').forEach((el,i) => el.textContent = t.weekdays[i]);
+ const firstDay = new Date(y,m,1).getDay();
+ const offset = firstDay===0?6:firstDay-1;
+ const dim = new Date(y,m+1,0).getDate();
+ const prevDim = new Date(y,m,0).getDate();
+ const grid = document.getElementById('daysGrid');
+ grid.innerHTML='';
+ const today = new Date();
+ for(let i=offset-1;i>=0;i--){ const c=document.createElement('div'); c.className='day-cell other-month'; c.textContent=prevDim-i; grid.appendChild(c); }
+ for(let d=1;d<=dim;d++){
+ const c=document.createElement('div');
+ let cls='day-cell';
+ if(d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear()) cls+=' today';
+ if(d===selDay&&m===selMonth&&y===selYear) cls+=' selected';
+ if(hasAct(y,m,d)) cls+=' has-act';
+ c.className=cls; c.textContent=d;
+ c.addEventListener('click',()=>{ selDay=d;selMonth=m;selYear=y;renderCalendar(); });
+ grid.appendChild(c);
+ }
+ const rem=(grid.children.length%7===0)?0:7-(grid.children.length%7);
+ for(let d=1;d<=rem;d++){ const c=document.createElement('div'); c.className='day-cell other-month'; c.textContent=d; grid.appendChild(c); }
+ renderBigDate(); renderActivities();
+}
+
+function changeMonth(dir){ currentDate.setMonth(currentDate.getMonth()+dir); renderCalendar(); }
+
+function renderBigDate(){
+ const el=document.getElementById('bigDate');
+ el.style.animation='none'; el.offsetHeight; el.style.animation='';
+ el.textContent=`${pad(selDay)}.${pad(selMonth+1)}.${selYear}`;
+}
+
+function renderActivities(){
+ const t = T[lang];
+ const key=getKey(selYear,selMonth,selDay);
+ const list=document.getElementById('activitiesList');
+ list.innerHTML='';
+ const al = document.getElementById('act-label-el');
+ if(al) al.textContent = t.actLabel;
+ const acts=(t.activities||{})[key];
+ if(!acts||acts.length===0){ list.innerHTML=`<div class="empty-state">${t.noAct}</div>`; return; }
+ acts.forEach(a=>{
+ const card=document.createElement('div'); card.className='act-card';
+ card.innerHTML=`<div class="act-time">${a.time}</div><div class="act-dot"></div><div class="act-info"><div class="act-name">${a.name}</div><div class="act-detail">${a.detail}</div></div><div class="act-price">${a.price}</div>`;
+ list.appendChild(card);
+ });
+}
+
+// ── FORMS ──
+function submitNewsletter(){
+ const v=document.getElementById('nl-email').value;
+ if(!v){return;}
+ document.getElementById('nl-success').classList.add('show');
+ document.getElementById('nl-email').value='';
+}
+function submitContact(){
+ document.getElementById('contact-success').classList.add('show');
+}
+function submitEsdeveniment(){
+ document.getElementById('esdev-success').classList.add('show');
+}
+
+// ── INIT ──
+lang = detectLang();
+renderAgenda();
+renderCalendar();
+applyTranslations();
+goTo('calendari');
+document.getElementById('nav-agenda').classList.add('active-nav');
+</script>
+<script>
+// ── DESKTOP EXTRAS ──
+function renderFilters() {
+ const t = T[lang];
+ const row = document.getElementById('filters-row');
+ if(!row) return;
+ row.innerHTML = '';
+ t.filters.forEach((f,i) => {
+ const btn = document.createElement('button');
+ btn.className = 'filter-chip' + (i===0?' active':'');
+ btn.textContent = f;
+ btn.addEventListener('click', function() {
+ document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+ this.classList.add('active');
+ });
+ row.appendChild(btn);
+ });
+}
+
+// Override renderAgenda for desktop grid cards
+function renderAgenda() {
+ const t = T[lang];
+ const list = document.getElementById('events-list');
+ if(!list) return;
+ list.innerHTML = '';
+ t.events.forEach(ev => {
+ const card = document.createElement('div');
+ card.className = 'event-card';
+ card.innerHTML = `<div class="event-thumb"></div>
+ <div class="event-body">
+ <div class="event-date">${ev.date} · ${ev.time}</div>
+ <div class="event-title">${ev.title}</div>
+ <div class="event-loc">${ev.loc}</div>
+ <div class="event-footer">
+ <span class="event-cat">${ev.cat}</span>
+ <span class="event-price">${ev.price}</span>
+ </div>
+ </div>`;
+ card.addEventListener('click', () => openDetail(ev));
+ list.appendChild(card);
+ });
+ renderFilters();
+}
+
+// Override goTo to update header nav
+function goTo(page) {
+ document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+ const pageMap = {agenda:'page-agenda', calendari:'page-calendari', detail:'page-detail', newsletter:'page-newsletter', esdeveniment:'page-esdeveniment', contacte:'page-contacte'};
+ const el = document.getElementById(pageMap[page]);
+ if(el) { el.classList.add('active'); window.scrollTo(0,0); }
+ const navIds = {calendari:'nav-agenda', newsletter:'nav-newsletter', esdeveniment:'nav-esdeveniment', contacte:'nav-contacte'};
+ Object.entries(navIds).forEach(([k,v]) => {
+ const a = document.getElementById(v); if(a) a.classList.toggle('active-nav', k===page);
+ });
+ const hnavMap = {calendari:'hnav-agenda', newsletter:'hnav-newsletter', esdeveniment:'hnav-esdev', contacte:'hnav-contacte'};
+ document.querySelectorAll('.header-nav a').forEach(a => a.classList.remove('active-nav'));
+ const hid = hnavMap[page]; if(hid) { const el2 = document.getElementById(hid); if(el2) el2.classList.add('active-nav'); }
+}
+
+// Override applyTranslations for footer copies
+function applyTranslations() {
+ const t = T[lang];
+ document.querySelectorAll('.lang-current').forEach(el => { el.innerHTML = flagHTML(lang); });
+ document.querySelectorAll('.lang-option').forEach(opt => {
+ const l = opt.dataset.lang; opt.innerHTML = flagHTML(l);
+ opt.style.display = (l === lang) ? 'none' : 'flex';
+ });
+ document.querySelectorAll('.weekdays div').forEach((el,i) => el.textContent = t.weekdays[i]);
+ const al = document.getElementById('act-label-el'); if(al) al.textContent = t.actLabel;
+ const navLinks = document.querySelectorAll('nav a');
+ const menuKeys = ['calendari','newsletter','esdeveniment','contacte'];
+ navLinks.forEach((a,i) => { if(t.menu[i]) a.textContent = t.menu[i]; });
+ const titlesMap = {'nl-title':t.newsletterTitle,'contact-title':t.contactTitle,'esdev-title':t.submitEventTitle};
+ Object.entries(titlesMap).forEach(([id,txt]) => { const el=document.getElementById(id); if(el) el.textContent=txt; });
+ const nlEmail = document.getElementById('nl-email'); if(nlEmail) nlEmail.placeholder = t.newsletterPlaceholder;
+ const nlBtn = document.getElementById('nl-btn'); if(nlBtn) nlBtn.textContent = t.send;
+ const cBtn = document.getElementById('contact-btn'); if(cBtn) cBtn.textContent = t.send;
+ const back = document.getElementById('detail-back-btn'); if(back) back.textContent = t.navBack;
+ const res = document.getElementById('reserve-btn'); if(res) res.textContent = t.reserve;
+ ['fc1','fc2','fc3','fc4','fc5'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=t.copyright; });
+ renderFilters();
+}
+
+// Sync second calendar sidebar (detail page)
+function renderCalendar() {
+ const t = T[lang];
+ const y = currentDate.getFullYear(), m = currentDate.getMonth();
+ ['monthName','monthName2'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=t.months[m].toUpperCase(); });
+ ['yearName','yearName2'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=y; });
+ document.querySelectorAll('.weekdays div').forEach((el,i) => el.textContent = t.weekdays[i%7]);
+ const today = new Date();
+ function buildGrid(gridId) {
+ const grid = document.getElementById(gridId); if(!grid) return;
+ const firstDay = new Date(y,m,1).getDay();
+ const offset = firstDay===0?6:firstDay-1;
+ const dim = new Date(y,m+1,0).getDate();
+ const prevDim = new Date(y,m,0).getDate();
+ grid.innerHTML = '';
+ for(let i=offset-1;i>=0;i--){ const c=document.createElement('div'); c.className='day-cell other-month'; c.textContent=prevDim-i; grid.appendChild(c); }
+ for(let d=1;d<=dim;d++){
+ const c=document.createElement('div');
+ let cls='day-cell';
+ if(d===today.getDate()&&m===today.getMonth()&&y===today.getFullYear()) cls+=' today';
+ if(d===selDay&&m===selMonth&&y===selYear) cls+=' selected';
+ if(!!(t.activities||{})[getKey(y,m,d)]) cls+=' has-act';
+ c.className=cls; c.textContent=d;
+ c.addEventListener('click',()=>{ selDay=d;selMonth=m;selYear=y;renderCalendar(); });
+ grid.appendChild(c);
+ }
+ const rem=(grid.children.length%7===0)?0:7-(grid.children.length%7);
+ for(let d=1;d<=rem;d++){ const c=document.createElement('div'); c.className='day-cell other-month'; c.textContent=d; grid.appendChild(c); }
+ }
+ buildGrid('daysGrid'); buildGrid('daysGrid2');
+ ['bigDate','bigDate2'].forEach(id => { const el=document.getElementById(id); if(el){ el.style.animation='none'; el.offsetHeight; el.style.animation=''; el.textContent=`${pad(selDay)}.${pad(selMonth+1)}.${selYear}`; } });
+ renderActivities();
+}
+
+function renderActivities() {
+ const t = T[lang];
+ const key = getKey(selYear,selMonth,selDay);
+ const list = document.getElementById('activitiesList'); if(!list) return;
+ list.innerHTML='';
+ const al = document.getElementById('act-label-el'); if(al) al.textContent=t.actLabel;
+ const acts=(t.activities||{})[key];
+ if(!acts||acts.length===0){ list.innerHTML=`<div class="empty-state">${t.noAct}</div>`; return; }
+ acts.forEach(a=>{
+ const card=document.createElement('div'); card.className='act-card';
+ card.innerHTML=`<div class="act-time">${a.time}</div><div class="act-dot"></div><div class="act-info"><div class="act-name">${a.name}</div><div class="act-detail">${a.detail}</div></div><div class="act-price">${a.price}</div>`;
+ list.appendChild(card);
+ });
+}
+
+function openDetail(ev) {
+ const t = T[lang];
+ document.getElementById('detail-hero').textContent = '';
+ document.getElementById('detail-title').textContent = ev.title;
+ document.getElementById('detail-date').textContent = ev.date;
+ document.getElementById('detail-time').textContent = ev.time;
+ document.getElementById('detail-loc').textContent = ev.loc;
+ document.getElementById('detail-desc').textContent = ev.desc;
+ document.getElementById('detail-price').textContent = ev.price;
+ document.getElementById('detail-cat').textContent = ev.cat;
+ const res = document.getElementById('reserve-btn'); if(res) res.textContent = t.reserve;
+ goTo('detail');
+}
+
+function submitNewsletter(){ const v=document.getElementById('nl-email').value; if(!v)return; document.getElementById('nl-success').classList.add('show'); document.getElementById('nl-email').value=''; }
+function submitContact(){ document.getElementById('contact-success').classList.add('show'); }
+function submitEsdeveniment(){ document.getElementById('esdev-success').classList.add('show'); }
+
+// INIT
+lang = detectLang();
+renderAgenda();
+renderCalendar();
+applyTranslations();
+goTo('calendari');
+document.getElementById('hnav-agenda')?.classList.add('active-nav');
+</script>
+</body></html>
